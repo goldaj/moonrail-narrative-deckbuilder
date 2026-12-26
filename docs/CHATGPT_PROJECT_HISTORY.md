@@ -38,3 +38,8 @@ Date de séance, heures individuelles indisponibles. Extraits et résumés limit
 - **Assistant** (résumé) — Vérification des branches, du témoin et de la différence entre tolérance de chevauchement et dégagement obligatoire. Proposition de PR distinctes après contrôles.
 - **Utilisateur** (résumé) — Poursuivre les intégrations et fusionner les travaux validés.
 - **Assistant** (résumé) — Contrôle facultatif en plus du validateur natif. Vérification des neuf cas de dégagement et des six formats dans Chromium. [Procédure et limites](../PROJECT_TOOLKIT.md).
+
+## 2026-12-26 — audit de decks séparé
+
+- **Utilisateur** (extrait verbatim de la même demande, heure inconnue) — « puis traite l’équilibrage séparément. »
+- **Assistant** (résumé) — Après la [PR de placement](https://github.com/goldaj/moonrail-narrative-deckbuilder/pull/2), comparaison des 316 scores, des six decks, du verdict et des six écarts signalés. [Tests et retour arrière](../PROJECT_TOOLKIT.md#équilibrage-statique).
