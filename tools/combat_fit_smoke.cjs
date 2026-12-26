@@ -19,7 +19,6 @@ function loadPlaywright() {
   throw new Error('Playwright introuvable. Définissez MOONRAIL_PLAYWRIGHT vers son dossier npm.');
 }
 
-const { chromium } = loadPlaywright();
 const baseUrl = process.env.MOONRAIL_URL || 'http://127.0.0.1:8779/app/';
 const chromeCandidates = [
   process.env.MOONRAIL_CHROME,
@@ -83,10 +82,10 @@ async function playScoringTurn(page) {
   await page.waitForTimeout(650);
 }
 
-async function measureCombat(page, viewport) {
+async function measureCombat(page, viewport, withSnapshot) {
   await page.setViewportSize({ width:viewport.width, height:viewport.height });
   await page.waitForTimeout(100);
-  return page.evaluate(label => {
+  return page.evaluate(({label, withSnapshot}) => {
     const visible = element => {
       const style = getComputedStyle(element);
       const rect = element.getBoundingClientRect();
@@ -108,8 +107,14 @@ async function measureCombat(page, viewport) {
     const overflowOf = element => element
       ? element.scrollHeight > element.clientHeight + 2 || element.scrollWidth > element.clientWidth + 2
       : false;
-    const elementMetric = selector => {
+    const names = new Map();
+    const named = (id, selector) => {
       const element = document.querySelector(selector);
+      if (withSnapshot && element) names.set(element, id);
+      return element;
+    };
+    const elementMetric = (id, selector) => {
+      const element = named(id, selector);
       if (!element) return null;
       const style = getComputedStyle(element);
       return {
@@ -172,21 +177,21 @@ async function measureCombat(page, viewport) {
       })
       .map(element => `${element.tagName}.${String(element.className || '').slice(0, 48)}`)
       .slice(0, 12);
-    const hintElement = document.querySelector('#screen-ritual-battle #ritual-hint');
+    const hintElement = named('hint', '#screen-ritual-battle #ritual-hint');
     const hintStyle = hintElement ? getComputedStyle(hintElement) : null;
-    return {
+    const metrics = {
       label,
       viewport:{ width:innerWidth, height:innerHeight },
-      table:{ ...elementMetric('#screen-ritual-battle .ritual-table'), clientWidth:table?.clientWidth || 0, clientHeight:table?.clientHeight || 0 },
-      topbar:elementMetric('#topbar'),
-      header:elementMetric('#screen-ritual-battle .ritual-battle-header'),
-      forecast:elementMetric('#screen-ritual-battle .forecast-row'),
-      lane:elementMetric('#screen-ritual-battle .lane-readout-shell'),
-      enemy:elementMetric('#screen-ritual-battle .enemy-board'),
-      player:elementMetric('#screen-ritual-battle .player-board'),
-      guide:elementMetric('#screen-ritual-battle .ritual-quick-guide'),
-      feed:elementMetric('#screen-ritual-battle .combat-action-feed'),
-      controls:elementMetric('#screen-ritual-battle .ritual-battle-controls'),
+      table:{ ...elementMetric('table', '#screen-ritual-battle .ritual-table'), clientWidth:table?.clientWidth || 0, clientHeight:table?.clientHeight || 0 },
+      topbar:elementMetric('topbar', '#topbar'),
+      header:elementMetric('header', '#screen-ritual-battle .ritual-battle-header'),
+      forecast:elementMetric('forecast', '#screen-ritual-battle .forecast-row'),
+      lane:elementMetric('lane', '#screen-ritual-battle .lane-readout-shell'),
+      enemy:elementMetric('enemy', '#screen-ritual-battle .enemy-board'),
+      player:elementMetric('player', '#screen-ritual-battle .player-board'),
+      guide:elementMetric('guide', '#screen-ritual-battle .ritual-quick-guide'),
+      feed:elementMetric('feed', '#screen-ritual-battle .combat-action-feed'),
+      controls:elementMetric('controls', '#screen-ritual-battle .ritual-battle-controls'),
       hint:hintElement ? {
         rect:rectOf(hintElement),
         className:hintElement.firstElementChild?.className || '',
@@ -204,11 +209,26 @@ async function measureCombat(page, viewport) {
       lifeBars,
       forecastCards,
       feedItems,
-      piles:rectOf(document.querySelector('#screen-ritual-battle .ritual-piles')),
-      resources:rectOf(document.querySelector('#screen-ritual-battle .ritual-resource-orbs')),
+      piles:rectOf(named('piles', '#screen-ritual-battle .ritual-piles')),
+      resources:rectOf(named('resources', '#screen-ritual-battle .ritual-resource-orbs')),
       overflow,
     };
-  }, viewport.label);
+    if (withSnapshot) {
+      // Same frame as the native measurements. Keep raw CSS pixels for viewport checks.
+      const battle = new Set(document.querySelectorAll('#screen-ritual-battle *'));
+      const elements = [...new Set([...battle, ...names.keys()])].map((element, index) => {
+        const {display, visibility, opacity} = getComputedStyle(element);
+        const {scrollHeight, clientHeight, scrollWidth, clientWidth} = element;
+        return {
+          id:names.get(element) || 'battle-' + index, inBattle:battle.has(element),
+          rect:element.getBoundingClientRect().toJSON(), style:{display, visibility, opacity},
+          scrollHeight, clientHeight, scrollWidth, clientWidth,
+        };
+      });
+      metrics.snapshot = {viewport:metrics.viewport, elements};
+    }
+    return metrics;
+  }, {label:viewport.label, withSnapshot});
 }
 
 async function measureRewardCardProbe(page) {
@@ -288,7 +308,22 @@ function validateCombat(metrics) {
   return failures;
 }
 
+function checkCombat(metrics, checker) {
+  const failures = validateCombat(metrics);
+  if (checker) {
+    const report = checker(metrics.snapshot);
+    for (const failure of report.failures) failures.push('[' + metrics.label + '] toolkit ' + JSON.stringify(failure));
+  }
+  return failures;
+}
+
 async function main() {
+  const args = process.argv.slice(2);
+  if (args.length && (args.length !== 2 || args[0] !== '--toolkit')) {
+    throw new Error('Usage: node tools/combat_fit_smoke.cjs [--toolkit CHEMIN]');
+  }
+  const checker = args.length ? require('./combat_layout.cjs').loadChecker(args[1]) : null;
+  const { chromium } = loadPlaywright();
   const browser = await chromium.launch({
     headless:true,
     executablePath:chromeCandidates[0],
@@ -316,10 +351,11 @@ async function main() {
     const reports = [];
     const failures = [];
     for (const viewport of viewports) {
-      const metrics = await measureCombat(page, viewport);
+      const metrics = await measureCombat(page, viewport, Boolean(checker));
       reports.push(metrics);
-      failures.push(...validateCombat(metrics));
+      failures.push(...checkCombat(metrics, checker));
     }
+    if (checker) console.log('Toolkit layout snapshots: ' + reports.length);
     const rewardProbe = await measureRewardCardProbe(page);
     if (rewardProbe.height > 200 || rewardProbe.aspectRatio < .70 || rewardProbe.aspectRatio > .74) {
       failures.push(`[récompense 1280x600] carte allongée ${Math.round(rewardProbe.width)}x${Math.round(rewardProbe.height)} (${rewardProbe.aspectRatio.toFixed(3)})`);
@@ -347,7 +383,8 @@ async function main() {
   }
 }
 
-main().catch(error => {
+module.exports = {checkCombat};
+if (require.main === module) main().catch(error => {
   console.error(error);
   process.exit(1);
 });

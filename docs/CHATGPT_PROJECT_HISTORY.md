@@ -29,3 +29,12 @@ Les conversations complètes, toutes les réponses exactes de l'assistant et les
 **Assistant (résumé reconstruit, non verbatim)** : revue des gros dépôts et amélioration isolée sur `chatgpt/review-20261024`. Sécurité serveur HTTP local : seule la racine /app et les répertoires /app/, /assets/, /data/ sont servis ; blocage des fichiers de documentation et chemins de traversée ; tests du lanceur et CI dédiée.
 
 **Validation et confiance** : confiance élevée sur la portée du changement ; aucune exécution locale des tests ne peut être attestée depuis l'accès GitHub disponible. Consulter les statuts GitHub Actions de la PR avant intégration. Aucune modification de `main`/`develop`, aucun déploiement. Codex doit inspecter le diff, relancer les tests et choisir les commits à intégrer sans écraser son travail.
+
+## 2026-12-26 — placement en combat
+
+Date de séance, heures individuelles indisponibles. Extraits et résumés limités à Moonrail. Données privées, sorties brutes et échanges sans rapport exclus.
+
+- **Utilisateur** (extrait verbatim) — « Commence par web-layout-snapshot-qa, conserve le contrôle natif des 2 px de dégagement (0 et 1 refusés, 2 accepté), puis traite l’équilibrage séparément. »
+- **Assistant** (résumé) — Vérification des branches, du témoin et de la différence entre tolérance de chevauchement et dégagement obligatoire. Proposition de PR distinctes après contrôles.
+- **Utilisateur** (résumé) — Poursuivre les intégrations et fusionner les travaux validés.
+- **Assistant** (résumé) — Contrôle facultatif en plus du validateur natif. Vérification des neuf cas de dégagement et des six formats dans Chromium. [Procédure et limites](../PROJECT_TOOLKIT.md).
