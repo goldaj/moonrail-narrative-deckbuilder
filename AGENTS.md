@@ -23,3 +23,5 @@ Lorsque le référentiel privé du propriétaire est accessible via un accès au
 ## Recette de combat
 
 Consulter [PROJECT_TOOLKIT.md](PROJECT_TOOLKIT.md). Garder la commande autonome et le contrôle natif du dégagement de 2 px du bandeau et de chacune des jauges. Rejouer les tests avant tout changement de révision. [Index des échanges](docs/CHATGPT_PROJECT_HISTORY.md).
+
+Pour l’audit de decks, conserver `tools/balance_ritual.py` autonome et rejouer les tests de [parité](PROJECT_TOOLKIT.md#équilibrage-statique) lors d’un changement de profil.

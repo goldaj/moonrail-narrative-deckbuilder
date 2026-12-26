@@ -24,3 +24,18 @@ Le catalogue est lu au commit fixé. Le module local doit être identique après
 Windows, Node 24.22.3, Python 3.11.1, Git 2.33.0. Les 27 tests de `python -B -m unittest discover -s tests` et `node tools/profile_backup_smoke.cjs` passent avant et après. Les tests Node publics passent (2, plus une comparaison ignorée). Avec le clone, 3 succès incluant huit verdicts communs, le rejet d’un doublon et les neuf cas de dégagement (0 et 1 refusés, 2 accepté pour les trois zones). Les 35 comparaisons du fournisseur utilisent le fichier de la base historique.
 
 Recette Chromium sans capture, de 1024 × 768 à 1920 × 1080, dont 1280 × 600. Le premier chargement de référence a dépassé 15 s. Le nouvel essai autonome puis celui avec le profil ont réussi sur les six formats et la carte de récompense. Pas de validation humaine de lisibilité. Pour revenir au seul témoin, omettre `--toolkit`. La réversion de la PR de placement restaure le script d’origine.
+
+## Équilibrage statique
+
+Lot indépendant depuis `d42f29e3987a292929f1485a3a3df4de1569dbd3`. Même révision du toolkit, capacité `game-balance-tooling`, entrée `card_audit.py`. Avec Python 3.11+ et Git, la commande lit le catalogue et les deux modules du commit en mémoire. Aucun script du jeu n’est exécuté. Les coûts Lueur, sang et os, la table de sceaux, les cartes et les compositions de départ restent locaux.
+
+```powershell
+python -B tools/balance_ritual.py
+$env:AGENT_TOOLKIT_DIR = 'D:\chemin\agent-toolkit'
+python -B tools/balance_toolkit.py --toolkit $env:AGENT_TOOLKIT_DIR
+python -B -m unittest discover -s tests -v
+```
+
+Le 26 décembre, 31 tests Python réussis avec accès, 29 réussis et 2 ignorés sans accès. Les contrôles Node et la sauvegarde restent verts. Les **316 entrées du fichier** donnent exactement les mêmes scores. Ce nombre ne mesure pas les cartes jouables ou débloquées. Les six decks concordent à la précision affichée (deux décimales), courbes entières identiques, écart d’efficacité affiché 0,35 pour une limite de 0,75. Les six anomalies apparaissent dans le même ordre. Un identifiant dupliqué et un deck avec carte absente sont rejetés.
+
+La commande facultative produit du JSON. Vérifier `within_spread_limit` séparément du code de sortie qui confirme le calcul. Ces heuristiques ne mesurent aucun taux de victoire. Aucune valeur ajustée. Pour revenir au rapport texte, utiliser la première commande ou révoquer uniquement la PR d’équilibrage.
