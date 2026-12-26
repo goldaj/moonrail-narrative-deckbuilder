@@ -19,3 +19,7 @@ Lire aussi **`docs/CHATGPT_PROJECT_HISTORY.md`** pour les échanges et décision
 ## Socle commun des agents
 
 Lorsque le référentiel privé du propriétaire est accessible via un accès autorisé ou une installation locale, charger ses instructions et les skills pertinents à une révision approuvée. Les règles locales, autorisations, branches et validations restent prioritaires. Signaler les accès manquants et ne pas publier de contenu privé. Cette intégration ne constitue pas une autorisation de déploiement, d'opération financière ou d'expérimentation.
+
+## Recette de combat
+
+Consulter [PROJECT_TOOLKIT.md](PROJECT_TOOLKIT.md). Garder la commande autonome et le contrôle natif du dégagement de 2 px du bandeau et de chacune des jauges. Rejouer les tests avant tout changement de révision. [Index des échanges](docs/CHATGPT_PROJECT_HISTORY.md).
