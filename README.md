@@ -67,3 +67,7 @@ Ce dépôt est le jeu narratif web Moonrail, avec cartes et tactique à trois wa
 | `idle-clicker-tkinter` | Jeu incrémental à interface Tkinter |
 
 Le renommage du dépôt conserve son identité GitHub et tout son historique.
+
+## Licence
+
+La [licence MIT](LICENSE) couvre le code, les textes narratifs, les cartes et les illustrations dont goldaj détient les droits. Les dépendances et ressources de tiers conservent leurs conditions d’origine.
